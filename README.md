@@ -1,140 +1,78 @@
-<p align="center">
-    <a href="https://openim.io">
-        <img src="./assets/logo-gif/openim-logo.gif" width="60%" height="30%"/>
-    </a>
-</p>
+# QuantChat Messaging Server
 
-<div align="center">
+QuantChat Messaging Server is the instant-messaging backend for QuantChat, served at
+`https://chat.quantrinity.in`. It is a Quantrinity fork of
+[OpenIMSDK/Open-IM-Server](https://github.com/openimsdk/open-im-server), licensed under
+Apache-2.0.
 
-[![Stars](https://img.shields.io/github/stars/openimsdk/open-im-server?style=for-the-badge&logo=github&colorB=ff69b4)](https://github.com/openimsdk/open-im-server/stargazers)
-[![Forks](https://img.shields.io/github/forks/openimsdk/open-im-server?style=for-the-badge&logo=github&colorB=blue)](https://github.com/openimsdk/open-im-server/network/members)
-[![Codecov](https://img.shields.io/codecov/c/github/openimsdk/open-im-server?style=for-the-badge&logo=codecov&colorB=orange)](https://app.codecov.io/gh/openimsdk/open-im-server)
-[![Go Report Card](https://goreportcard.com/badge/github.com/openimsdk/open-im-server?style=for-the-badge)](https://goreportcard.com/report/github.com/openimsdk/open-im-server)
-[![Go Reference](https://img.shields.io/badge/Go%20Reference-blue.svg?style=for-the-badge&logo=go&logoColor=white)](https://pkg.go.dev/github.com/openimsdk/open-im-server/v3)
-[![License](https://img.shields.io/badge/license-Apache--2.0-green?style=for-the-badge)](https://github.com/openimsdk/open-im-server/blob/main/LICENSE)
-[![Slack](https://img.shields.io/badge/Slack-500%2B-blueviolet?style=for-the-badge&logo=slack&logoColor=white)](https://join.slack.com/t/openimsdk/shared_invite/zt-2ijy1ys1f-O0aEDCr7ExRZ7mwsHAVg9A)
-[![Best Practices](https://img.shields.io/badge/Best%20Practices-purple?style=for-the-badge)](https://www.bestpractices.dev/projects/8045)
-[![Good First Issues](https://img.shields.io/github/issues/openimsdk/open-im-server/good%20first%20issue?style=for-the-badge&logo=github)](https://github.com/openimsdk/open-im-server/issues?q=is%3Aissue+is%3Aopen+sort%3Aupdated-desc+label%3A%22good+first+issue%22)
-[![Language](https://img.shields.io/badge/Language-Go-blue.svg?style=for-the-badge&logo=go&logoColor=white)](https://golang.org/)
-[![Gurubase](https://img.shields.io/badge/Gurubase-Ask%20OpenIM%20Guru-006BFF?style=for-the-badge)](https://gurubase.io/g/openim)
+The server handles users, friends, groups, conversations, message storage, push, and the
+real-time WebSocket gateway. QuantChat clients talk to it over the HTTP API and the
+WebSocket gateway. Identity comes from QuantID, and voice/video calls use LiveKit.
 
-<p align="center">
-  <a href="./README.md">English</a> · 
-  <a href="./README_zh_CN.md">中文</a> · 
-  <a href="./docs/readme/README_uk.md">Українська</a> · 
-  <a href="./docs/readme/README_cs.md">Česky</a> · 
-  <a href="./docs/readme/README_hu.md">Magyar</a> · 
-  <a href="./docs/readme/README_es.md">Español</a> · 
-  <a href="./docs/readme/README_fa.md">فارسی</a> · 
-  <a href="./docs/readme/README_fr.md">Français</a> · 
-  <a href="./docs/readme/README_de.md">Deutsch</a> · 
-  <a href="./docs/readme/README_pl.md">Polski</a> · 
-  <a href="./docs/readme/README_id.md">Indonesian</a> · 
-  <a href="./docs/readme/README_fi.md">Suomi</a> · 
-  <a href="./docs/readme/README_ml.md">മലയാളം</a> · 
-  <a href="./docs/readme/README_ja.md">日本語</a> · 
-  <a href="./docs/readme/README_nl.md">Nederlands</a> · 
-  <a href="./docs/readme/README_it.md">Italiano</a> · 
-  <a href="./docs/readme/README_ru.md">Русский</a> · 
-  <a href="./docs/readme/README_pt_BR.md">Português (Brasil)</a> · 
-  <a href="./docs/readme/README_eo.md">Esperanto</a> · 
-  <a href="./docs/readme/README_ko.md">한국어</a> · 
-  <a href="./docs/readme/README_ar.md">العربي</a> · 
-  <a href="./docs/readme/README_vi.md">Tiếng Việt</a> · 
-  <a href="./docs/readme/README_da.md">Dansk</a> · 
-  <a href="./docs/readme/README_el.md">Ελληνικά</a> · 
-  <a href="./docs/readme/README_tr.md">Türkçe</a>
-</p>
+## License and the AGPL ban (ADR-023)
 
-</div>
+- This repository is Apache-2.0. The upstream `LICENSE` file is kept unchanged.
+- Upstream attribution is recorded in [`NOTICES.txt`](NOTICES.txt).
+- ADR-023 bans the AGPL-3.0 `openimsdk/openim-sdk-core` client SDK. It must not be added
+  to `go.mod`, imported from Go code, vendored, or checked out in CI.
+  [`.github/workflows/quant-ci.yml`](.github/workflows/quant-ci.yml) fails the build if it
+  appears. The upstream SDK benchmark job that checked it out was removed from
+  `go-build-test.yml`.
+- QuantChat clients must use their own Apache-2.0/MIT-compatible client code against the
+  server's documented HTTP and WebSocket protocols.
 
-</p>
+## Ports
 
-## :busts_in_silhouette: Join Our Community
+| Service | Port | Config |
+| --- | --- | --- |
+| HTTP API (`openim-api`) | `10002` | `config/openim-api.yml` (`api.ports`) |
+| WebSocket gateway (`openim-msggateway`) | `10001` | `config/openim-msggateway.yml` (`longConnSvr.ports`) |
 
-- 💬 [Follow us on Twitter](https://twitter.com/founder_im63606)
-- 🚀 [Join our Slack](https://join.slack.com/t/openimsdk/shared_invite/zt-2ijy1ys1f-O0aEDCr7ExRZ7mwsHAVg9A)
-- :eyes: [Join our WeChat Group](https://openim-1253691595.cos.ap-nanjing.myqcloud.com/WechatIMG20.jpeg)
+In production, a reverse proxy terminates TLS for `chat.quantrinity.in` and forwards the
+API and WebSocket paths to these ports.
 
-## Ⓜ️ About OpenIM
+## Configuration
 
-Unlike standalone chat applications such as Telegram, Signal, and Rocket.Chat, OpenIM offers an open-source instant messaging solution designed specifically for developers rather than as a directly installable standalone chat app. Comprising OpenIM SDK and OpenIM Server, it provides developers with a complete set of tools and services to integrate instant messaging functions into their applications, including message sending and receiving, user management, and group management. Overall, OpenIM aims to provide developers with the necessary tools and framework to implement efficient instant messaging solutions in their applications.
+Copy [`.env.quantrinity.example`](.env.quantrinity.example) to a local, untracked env file
+and fill in the values. Secrets belong in the deployment secret store, never in git.
 
-![App-OpenIM Relationship](./docs/images/oepnim-design.png)
+| Variable | Purpose |
+| --- | --- |
+| `QUANTCHAT_PUBLIC_URL` | Public origin, `https://chat.quantrinity.in` |
+| `QUANTID_ISSUER` | QuantID OIDC issuer, `https://id.quantmail.in/oidc` |
+| `QUANTID_CLIENT_ID` / `QUANTID_CLIENT_SECRET` | OIDC client credentials for QuantChat |
+| `LIVEKIT_URL` | LiveKit server URL for calls |
+| `LIVEKIT_API_KEY` / `LIVEKIT_API_SECRET` | LiveKit credentials |
 
-## 🚀 Introduction to OpenIMSDK
+The QuantID and LiveKit variables document the integration contract. The upstream server
+code does not read them yet; wiring them in is follow-up work.
 
-**OpenIMSDK**, designed for **OpenIMServer**, is an IM SDK created specifically for integration into client applications. It supports various functionalities and modules:
+The upstream service configuration (MongoDB, Redis, Kafka, MinIO, etcd, ports) still
+lives in `config/*.yml` and `.env`, unchanged from upstream.
 
-- 🌟 Main Features:
+## Build and run
 
-  - 📦 Local Storage
-  - 🔔 Listener Callbacks
-  - 🛡️ API Wrapping
-  - 🌐 Connection Management
+The build tooling is unchanged from upstream. It uses Go and
+[mage](https://magefile.org/):
 
-- 📚 Main Modules:
-  1. 🚀 Initialization and Login
-  2. 👤 User Management
-  3. 👫 Friends Management
-  4. 🤖 Group Functions
-  5. 💬 Session Handling
+```bash
+docker compose up -d   # MongoDB, Redis, Kafka, MinIO, etcd
+mage build
+mage start
+mage check
+```
 
-Built with Golang and supports cross-platform deployment to ensure a consistent integration experience across all platforms.
+See the upstream documentation in `docs/` for deployment details.
 
-👉 **[Explore the GO SDK](https://github.com/openimsdk/openim-sdk-core)**
+## Repository metadata
 
-## 🌐 Introduction to OpenIMServer
+- [`REPO_MANIFEST.json`](REPO_MANIFEST.json): product, domain, ports, and upstream license.
+- The Go module path is still `github.com/openimsdk/open-im-server/v3`. Renaming it would
+  touch every import and is out of scope for this rebrand.
 
-- **OpenIMServer** features include:
-  - 🌐 Microservices Architecture: Supports cluster mode, including a gateway and multiple rpc services.
-  - 🚀 Diverse Deployment Options: Supports source code, Kubernetes, or Docker deployment.
-  - Massive User Support: Supports large-scale groups with hundreds of thousands, millions of users, and billions of messages.
+## Upstream
 
-### Enhanced Business Functions:
-
-- **REST API**: Provides a REST API for business systems to enhance functionality, such as group creation and message pushing through backend interfaces.
-
-- **Webhooks**: Expands business forms through callbacks, sending requests to business servers before or after certain events.
-
-  ![Overall Architecture](./docs/images/architecture-layers.png)
-
-## :rocket: Quick Start
-
-Experience online for iOS/Android/H5/PC/Web:
-
-👉 **[OpenIM Online Demo](https://www.openim.io/en/commercial)**
-
-To facilitate user experience, we offer various deployment solutions. You can choose your preferred deployment method from the list below:
-
-- **[Source Code Deployment Guide](https://docs.openim.io/guides/gettingStarted/imSourceCodeDeployment)**
-- **[Docker Deployment Guide](https://docs.openim.io/guides/gettingStarted/dockerCompose)**
-
-## System Support
-
-Supports Linux, Windows, Mac systems, and ARM and AMD CPU architectures.
-
-## :link: Links
-
-- **[Developer Manual](https://docs.openim.io/)**
-- **[Changelog](https://github.com/openimsdk/open-im-server/blob/main/CHANGELOG.md)**
-
-## :writing_hand: How to Contribute
-
-We welcome contributions of any kind! Please make sure to read our [Contributor Documentation](https://github.com/openimsdk/open-im-server/blob/main/CONTRIBUTING.md) before submitting a Pull Request.
-
-- **[Report a Bug](https://github.com/openimsdk/open-im-server/issues/new?assignees=&labels=bug&template=bug_report.md&title=)**
-- **[Suggest a Feature](https://github.com/openimsdk/open-im-server/issues/new?assignees=&labels=enhancement&template=feature_request.md&title=)**
-- **[Submit a Pull Request](https://github.com/openimsdk/open-im-server/pulls)**
-
-Thank you for contributing to building a powerful instant messaging solution!
-
-## :closed_book: License
-
-This software is licensed under the Apache License 2.0
-
-## 🔮 Thanks to our contributors!
-
-<a href="https://github.com/openimsdk/open-im-server/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=openimsdk/open-im-server" />
-</a>
+- Upstream project: https://github.com/openimsdk/open-im-server
+- Upstream license: Apache-2.0
+- Translated upstream READMEs (`README_zh_CN.md`, `docs/readme/`) are kept for reference.
+  Their links to the upstream SDK are historical and do not make it a dependency.

@@ -1,0 +1,42 @@
+QuantChat Messaging Server
+Copyright 2026 Quantrinity
+
+This product is a fork of Open-IM-Server, developed by OpenIMSDK.
+
+  Project:  OpenIMSDK/Open-IM-Server (https://github.com/openimsdk/open-im-server)
+  License:  Apache License, Version 2.0
+  Copyright (c) OpenIMSDK and Open-IM-Server contributors
+
+The full Apache License 2.0 text is in the LICENSE file at the root of this
+repository and is kept unchanged from upstream. Original copyright and license
+headers in upstream source files are retained. Files modified by Quantrinity
+carry the same Apache-2.0 license.
+
+Quantrinity modifications include the QuantChat branding (README.md, this file,
+REPO_MANIFEST.json, .env.quantrinity.example, .github/workflows/quant-ci.yml)
+and removal of the upstream CI job that checked out openim-sdk-core.
+
+Third-party Go dependencies are listed in go.mod and go.sum and remain under
+their own licenses.
+
+--------------------------------------------------------------------------------
+ADR-023: BAN ON openim-sdk-core (AGPL-3.0)
+--------------------------------------------------------------------------------
+
+The OpenIM client SDK, openimsdk/openim-sdk-core
+(https://github.com/openimsdk/openim-sdk-core), is licensed under AGPL-3.0.
+Under Quantrinity ADR-023 it is banned from this repository and from every
+QuantChat deliverable:
+
+  - It must not appear in go.mod or go.sum.
+  - It must not be imported, vendored, copied, or linked into any code here.
+  - It must not be checked out, built, or run in CI.
+  - QuantChat clients must not embed it. They implement the server's HTTP and
+    WebSocket protocols with Apache-2.0/MIT-compatible code.
+
+.github/workflows/quant-ci.yml enforces this ban and fails the build when the
+SDK is referenced in dependency manifests, Go sources, Dockerfiles, or
+workflows. Links to the SDK in kept upstream documentation are historical
+references only and do not constitute use.
+
+This repository contains no AGPL-3.0 code.

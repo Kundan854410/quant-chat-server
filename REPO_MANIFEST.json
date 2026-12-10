@@ -1,0 +1,41 @@
+{
+  "name": "quant-chat-server",
+  "product": "QuantChat Messaging Server",
+  "domain": "chat.quantrinity.in",
+  "role": "Instant-messaging backend (HTTP API and WebSocket gateway)",
+  "language": "go",
+  "license": "Apache-2.0",
+  "ports": {
+    "api": 10002,
+    "ws": 10001
+  },
+  "upstream": {
+    "repository": "https://github.com/openimsdk/open-im-server",
+    "name": "OpenIMSDK/Open-IM-Server",
+    "license": "Apache-2.0",
+    "baseCommit": "a101d85"
+  },
+  "integrations": {
+    "identity": {
+      "provider": "QuantID",
+      "issuer": "https://id.quantmail.in/oidc"
+    },
+    "calls": {
+      "provider": "LiveKit",
+      "env": "LIVEKIT_URL"
+    }
+  },
+  "licensePolicy": {
+    "adr": "ADR-023",
+    "banned": [
+      {
+        "package": "github.com/openimsdk/openim-sdk-core",
+        "license": "AGPL-3.0",
+        "reason": "AGPL-3.0 copyleft is incompatible with QuantChat distribution"
+      }
+    ],
+    "enforcedBy": ".github/workflows/quant-ci.yml"
+  },
+  "notices": "NOTICES.txt",
+  "envExample": ".env.quantrinity.example"
+}

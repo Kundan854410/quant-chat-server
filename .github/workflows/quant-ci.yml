@@ -1,0 +1,63 @@
+name: Quant CI
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  license-guard:
+    name: ADR-023 license guard (no openim-sdk-core)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Upstream Apache-2.0 LICENSE is intact
+        run: |
+          test -f LICENSE
+          grep -q "Apache License" LICENSE
+          grep -q "Version 2.0, January 2004" LICENSE
+          test -f NOTICES.txt
+          grep -q "OpenIMSDK/Open-IM-Server" NOTICES.txt
+          grep -q "ADR-023" NOTICES.txt
+
+      - name: Block AGPL-3.0 openim-sdk-core
+        run: |
+          set -euo pipefail
+          # Dependency manifests, Go sources, container builds and workflows.
+          # Kept upstream docs (README_*.md, docs/readme) only contain
+          # historical links and are not scanned.
+          hits=$(git grep -n -i "openim-sdk-core" -- \
+            'go.mod' 'go.sum' '*.go' 'Dockerfile*' '**/Dockerfile*' \
+            'build/**' 'deployments/**' 'scripts/**' \
+            '.github/workflows/*.yml' ':!.github/workflows/quant-ci.yml' || true)
+          if [ -n "$hits" ]; then
+            echo "::error::ADR-023 violation: AGPL-3.0 openim-sdk-core referenced"
+            echo "$hits"
+            exit 1
+          fi
+          if [ -d vendor ] && find vendor -path '*openim-sdk-core*' | grep -q .; then
+            echo "::error::ADR-023 violation: openim-sdk-core vendored"
+            exit 1
+          fi
+          echo "No openim-sdk-core references found."
+
+      - name: Block AGPL licence files in tree
+        run: |
+          set -euo pipefail
+          hits=$(git grep -l -E "GNU AFFERO GENERAL PUBLIC LICENSE" -- \
+            ':!NOTICES.txt' ':!README*.md' ':!docs/**' || true)
+          if [ -n "$hits" ]; then
+            echo "::error::AGPL licence text found"
+            echo "$hits"
+            exit 1
+          fi
+
+      - name: Validate REPO_MANIFEST.json
+        run: |
+          jq -e '.ports.api == 10002 and .ports.ws == 10001' REPO_MANIFEST.json
+          jq -e '.upstream.license == "Apache-2.0"' REPO_MANIFEST.json
+          jq -e '.domain == "chat.quantrinity.in"' REPO_MANIFEST.json
